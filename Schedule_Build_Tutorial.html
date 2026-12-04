@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule Build Coding Tutorial</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Course player: thin top bar with menu and progress, one slide card, spreadsheet-style template rows as the working surface. */
+:root{
+  --bg:#f3f5f2; --surface:#ffffff; --fg:#1d2a24; --muted:#56655d; --line:#cfd9d3;
+  --accent:#005035; --accent-ink:#ffffff; --gold:#7a6a35; --cell:#f6f8f6; --hl:#fff1c2;
+  --ok:#1b6b3d; --ok-bg:#e3f2e8; --bad:#9a2e26; --bad-bg:#fbe8e5;
+  --display:Georgia,"Times New Roman",serif; --body:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; --mono:Consolas,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#121815; --surface:#1b2420; --fg:#e4ece7; --muted:#a8b7ae; --line:#33433b;
+  --accent:#4fb487; --accent-ink:#0d1a14; --gold:#cbb979; --cell:#202b26; --hl:#4a3f12;
+  --ok:#86d9a6; --ok-bg:#163526; --bad:#f4a398; --bad-bg:#3d1c19; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:6px;z-index:5}
+.skip:focus{left:12px}
+.wrap{max-width:940px;margin:0 auto;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.bar .course{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+.bar .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.count{font-size:13px;color:var(--muted)}
+.progress{display:flex;gap:4px}
+.progress span{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.progress span.done{background:var(--accent)}
+.progress span.now{background:var(--gold)}
+.slide{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:grid;gap:14px;min-width:0}
+.slide:focus{outline:none}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+h1{font-family:var(--display);font-size:clamp(26px,4vw,34px);line-height:1.2;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:24px;line-height:1.25;margin:0;text-wrap:balance}
+h3{font-size:16px;margin:0}
+h1:focus,h2:focus{outline:none}
+p{margin:0;max-width:70ch}
+ul,ol{margin:0;padding-left:22px;display:grid;gap:4px;max-width:70ch}
+.request{border-left:4px solid var(--gold);background:var(--cell);padding:10px 14px;border-radius:0 6px 6px 0;max-width:70ch}
+.request b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;font-family:var(--mono);font-size:13px;width:100%;min-width:660px}
+caption{text-align:left;font-family:var(--body);font-size:13px;color:var(--muted);padding:6px 8px}
+th{background:var(--accent);color:var(--accent-ink);text-align:left;font-weight:600;padding:6px 8px;font-size:12px;white-space:nowrap}
+td{border-top:1px solid var(--line);border-right:1px solid var(--line);padding:4px 6px;background:var(--surface);white-space:nowrap}
+td.key{background:var(--hl);font-weight:600}
+td.given{color:var(--muted)}
+select,input[type=number],input[type=text]{font:inherit;color:var(--fg);background:var(--cell);border:1px solid var(--muted);border-radius:4px;padding:5px 6px;width:100%;min-width:120px}
+input[type=number]{min-width:72px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.why{display:grid;gap:6px;padding:12px 14px;background:var(--cell);border-radius:6px}
+.fb{padding:12px 14px;border-radius:6px;display:grid;gap:4px;border:1px solid}
+.fb.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.fb strong{font-size:15px}
+.fb p{color:var(--fg)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.actions .r{display:flex;gap:10px;flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:600;border-radius:6px;padding:9px 18px;cursor:pointer;border:1px solid var(--accent);text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink)}
+button.ghost,.btn.ghost{background:transparent;color:var(--accent)}
+button.small{padding:5px 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.menu{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.menu button{text-align:left;background:var(--cell);color:var(--fg);border-color:var(--line);font-weight:400;display:grid;gap:2px;padding:12px 14px}
+.menu button b{color:var(--accent);font-weight:700}
+.menu button span{font-size:13px;color:var(--muted)}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.cards>div{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+details{border:1px solid var(--line);border-radius:6px;background:var(--cell)}
+summary{cursor:pointer;padding:10px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line)}
+details .in{padding:10px 14px;display:grid;gap:6px}
+.score{font-family:var(--display);font-size:44px;line-height:1;color:var(--accent)}
+.review{display:grid;gap:8px}
+.review>div{border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:10px 14px;display:grid;gap:4px}
+.review .ok{border-left-color:var(--ok)}
+.review .bad{border-left-color:var(--bad)}
+.tag{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.review .ok .tag{color:var(--ok)} .review .bad .tag{color:var(--bad)}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:0;display:grid;gap:6px}
+legend{font-weight:600;padding:0 4px}
+fieldset label{display:flex;gap:8px;align-items:center}
+.foot{font-size:12px;color:var(--muted);text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.slide{animation:in .22s ease-out}@keyframes in{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<a class="skip" href="#slide">Skip to lesson content</a>
+<div class="wrap">
+  <header class="bar">
+    <span class="course">Schedule Build Coding Tutorial</span>
+    <div class="right">
+      <span class="count" id="count"></span>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <button class="ghost small" id="menuBtn" type="button">Menu</button>
+    </div>
+  </header>
+  <main class="slide" id="slide" tabindex="-1"></main>
+  <p class="foot">Version 1.0 &middot; ELDT 6100 Application Project &middot; Eric Hedgepeth. Field values appear as plain-language labels; match them to the code values listed on your scheduling template.</p>
+</div>
+
+<script>
+const JOBAID="https://erichedgepeth.github.io/files/Hedgepeth_Schedule_Build_Job_Aid.pdf";
+const CAMPUS=["","Main campus","Distance Education (online) campus"];
+const METHOD=["","Face-to-face","Hybrid","Online"];
+const ATTR=["","None","Hybrid attribute","Distance education attribute"];
+const DCOLS=["Subject","Course","Sect","Campus","Instructional method","DE attribute"];
+const XCOLS=["Subject","Course","Sect","Delivery","Cross-list group","Section max","Group max"];
+const ANS={
+  online:{campus:CAMPUS[2],method:"Online",attr:ATTR[3]},
+  hybrid:{campus:CAMPUS[1],method:"Hybrid",attr:ATTR[2]},
+  f2f:{campus:CAMPUS[1],method:"Face-to-face",attr:"None"}
+};
+
+let i=0, practice={}, quiz=null, survey=false;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const v=id=>document.getElementById(id).value;
+function sel(id,opts,val,label,dis){return `<select id="${id}" aria-label="${esc(label)}" ${dis?'disabled':''}>${opts.map(o=>`<option ${o===val?'selected':''} value="${esc(o)}">${o||'Select...'}</option>`).join('')}</select>`}
+function inp(id,type,val,label){return `<input type="${type}" id="${id}" ${type==='number'?'min="0" inputmode="numeric"':''} value="${val??''}" aria-label="${esc(label)}">`}
+function head(cols){return `<tr>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr>`}
+function row(cells){return `<tr>${cells.map(c=>`<td class="${c.cls||''}">${c.html}</td>`).join('')}</tr>`}
+const g=t=>({html:esc(t),cls:"given"}), k=t=>({html:esc(t),cls:"key"}), h=x=>({html:x});
+
+/* Delivery row with three editable fields */
+function drow(sec,pre,cap){
+  const n=`${sec.subj} ${sec.crs}-${sec.sect}`; pre=pre||{};
+  return `<div class="sheet"><table>${cap?`<caption>${cap}</caption>`:''}${head(DCOLS)}${row([g(sec.subj),g(sec.crs),g(sec.sect),
+    h(sel("campus",CAMPUS,pre.campus,`Campus for ${n}`,pre.lockCampus)),h(sel("method",METHOD,pre.method,`Instructional method for ${n}`)),h(sel("attr",ATTR,pre.attr,`DE attribute for ${n}`))])}</table></div>`;
+}
+/* Cross-list pair with editable group fields */
+function xrows(it){
+  const [a,b]=it.rows, p=it.pre||{}, na=`${a.subj} ${a.crs}`, nb=`${b.subj} ${b.crs}`;
+  return `<div class="sheet"><table>${head(XCOLS)}
+   ${row([g(a.subj),g(a.crs),g(a.sect),g(it.delivery),h(inp("g1","text",p.g1,`${na} cross-list group identifier`)),h(inp("m1","number",p.m1,`${na} section max`)),h(inp("gm","number",p.gm,"Group max"))])}
+   ${row([g(b.subj),g(b.crs),g(b.sect),g(it.delivery),h(inp("g2","text",p.g2,`${nb} cross-list group identifier`)),h(inp("m2","number",p.m2,`${nb} section max`)),g("(same group)")])}
+  </table></div>`;
+}
+function readD(){return{campus:v("campus"),method:v("method"),attr:v("attr")}}
+function readX(){return{g1:v("g1").trim().toUpperCase(),g2:v("g2").trim().toUpperCase(),gm:+v("gm"),m1:+v("m1"),m2:+v("m2"),raw:{g1:v("g1"),g2:v("g2"),gm:v("gm"),m1:v("m1"),m2:v("m2")}}}
+function gradeX(x,cap){
+  if(!x.g1||x.g1!==x.g2)return[0,"Check the group identifier.","Both rows need the same identifier. A row with a blank or different identifier is not linked to its partner, so its students are not counted against the shared room."];
+  if(x.gm!==cap)return[0,"Check the group maximum.",`The group maximum should equal the cap for the combined class, ${cap}. A blank or larger group maximum can let the room overfill.`];
+  if(!(x.m1>0)||!(x.m2>0))return[0,"Check the section maximums.","Each section needs its own maximum greater than zero."];
+  if(x.m1>x.gm||x.m2>x.gm)return[0,"Check the section maximums.","No single section maximum can be larger than the group maximum."];
+  if(x.m1+x.m2>x.gm)return[0,"Check the section maximums.",`Together the sections promise ${x.m1+x.m2} seats, but the group holds ${cap}. Split the seats so the section maximums add up to no more than the group maximum.`];
+  return[1,"Correct.","Both rows share one group identifier, the group is capped at the right size, and the section maximums fit inside the group maximum."];
+}
+function gradeD(d,type){
+  const a=ANS[type], ok=d.campus===a.campus&&d.method===a.method&&d.attr===a.attr;
+  if(ok)return[1,"Correct.",{online:"All three fields describe a fully online section.",hybrid:"The section has required on-campus meetings, so it keeps the main campus and uses the hybrid method and attribute.",f2f:"All meetings are on campus, so it uses the main campus, the face-to-face method, and no distance education attribute."}[type]];
+  if(!d.campus||!d.method||!d.attr)return[0,"Finish the row.","Choose a value for campus, instructional method, and DE attribute."];
+  if(type==="hybrid"&&(d.method==="Online"||d.attr===ATTR[3]||d.campus===CAMPUS[2]))return[0,"Not quite.","Online coding is only for sections with no required on-campus meetings. This one meets on campus, so it is hybrid: main campus, hybrid method, hybrid attribute. Coding it as online could charge students distance education fees."];
+  if(type==="online"&&d.method==="Online"&&d.campus===CAMPUS[1])return[0,"Almost.","The method is right, but the campus still says main campus. An online section left on main campus can be billed incorrectly and may not appear when students search for online classes."];
+  if(type==="online")return[0,"Not quite.","This section has no on-campus meetings, so it is fully online. Use all three: online campus, Online method, and the distance education attribute."];
+  if(type==="f2f")return[0,"Not quite.","Every meeting is on campus, so the row should say main campus, Face-to-face, and no DE attribute. A leftover online value can charge distance education fees for a campus class."];
+  return[0,"Not quite.","Some meetings are online and some are required on campus, so this is hybrid. Keep the main campus and use the hybrid method and hybrid attribute."];
+}
+const ansText=t=>`${ANS[t].campus}; ${ANS[t].method}; ${ANS[t].attr==="None"?"no DE attribute":ANS[t].attr}`;
+
+/* Scored check item banks: bank A on the first attempt, bank B on the retry */
+const BANKS=[[
+ {kind:"d",type:"online",sec:{subj:"BIOL",crs:"1110",sect:"080"},req:"Taught fully online. No on-campus meetings or exams."},
+ {kind:"d",type:"hybrid",sec:{subj:"NURS",crs:"3100",sect:"H01"},req:"Required on-campus labs every other Wednesday; all other sessions online. The row was copied from last term, when the course was fully online.",pre:{campus:CAMPUS[2],method:"Online",attr:ATTR[3]}},
+ {kind:"d",type:"f2f",sec:{subj:"CHEM",crs:"1251",sect:"002"},req:"Returning to campus this term. All meetings in the classroom. The row was copied from last term, when the section was online.",pre:{campus:CAMPUS[2],method:"Online",attr:ATTR[3]}},
+ {kind:"x",rows:[{subj:"POLS",crs:"3110",sect:"001"},{subj:"INTL",crs:"3110",sect:"001"}],delivery:"Face-to-face",cap:40,req:"POLS 3110-001 and INTL 3110-001 meet together in a room that seats 40."},
+ {kind:"x",rows:[{subj:"SOCY",crs:"4000",sect:"001"},{subj:"CJUS",crs:"4000",sect:"001"}],delivery:"Face-to-face",cap:50,req:"SOCY 4000-001 and CJUS 4000-001 meet together. The department requested a combined cap of 50. A colleague started the rows; check and fix them.",pre:{g1:"SC",g2:"SJ",m1:30,m2:30,gm:""}}
+],[
+ {kind:"d",type:"online",sec:{subj:"ECON",crs:"2101",sect:"081"},req:"Moving fully online this term. The row was copied from last term, when it met on campus.",pre:{campus:CAMPUS[1],method:"Face-to-face",attr:"None"}},
+ {kind:"d",type:"hybrid",sec:{subj:"ITSC",crs:"1212",sect:"H02"},req:"Meets on campus every Monday; the rest of the week's work is online."},
+ {kind:"d",type:"f2f",sec:{subj:"ARTH",crs:"1100",sect:"001"},req:"All meetings in the lecture hall. The row has mixed values from a draft.",pre:{campus:CAMPUS[1],method:"Online",attr:ATTR[3]}},
+ {kind:"x",rows:[{subj:"PHIL",crs:"3220",sect:"001"},{subj:"RELS",crs:"3220",sect:"001"}],delivery:"Face-to-face",cap:30,req:"PHIL 3220-001 and RELS 3220-001 meet together in a room that seats 30."},
+ {kind:"x",rows:[{subj:"ANTH",crs:"4100",sect:"001"},{subj:"SOCY",crs:"4100",sect:"001"}],delivery:"Face-to-face",cap:25,req:"ANTH 4100-001 and SOCY 4100-001 meet together in a seminar room that seats 25. The rows were started for you; check and fix them.",pre:{g1:"AS",g2:"AS",m1:20,m2:20,gm:25}}
+]];
+
+const SEG=[{n:"Why it matters",s:1,t:"1 min"},{n:"Delivery coding",s:2,t:"5 min"},{n:"Cross-listing",s:6,t:"4 min"},{n:"Scored check",s:9,t:"4 min"},{n:"Resources",s:11,t:"1 min"}];
+
+const slides=[
+/* 1 Welcome */
+{render:()=>`
+  <div class="eyebrow">Start here</div>
+  <h1 tabindex="-1">Code it right the first time</h1>
+  <p>This tutorial is for department scheduling coordinators who fill out the Registrar's scheduling template. In about 15 minutes you will practice coding the two kinds of sections that most often come back for correction: online and hybrid sections, and cross-listed sections.</p>
+  <div class="request"><b>By the end you will be able to</b>Complete the campus, instructional method, and cross-list fields for distance education and cross-listed sections, with no errors on at least 4 of 5 practice sections.</div>
+  <h3>Jump to a section</h3>
+  <div class="menu">${SEG.map(x=>`<button type="button" data-go="${x.s}"><b>${x.n}</b><span>${x.t}</span></button>`).join('')}</div>
+  <p>New to this? Select Next to go through it in order. Returning before a schedule build? Jump straight to what you need.</p>`},
+
+/* 2 Why it matters */
+{render:()=>`
+  <div class="eyebrow">Why it matters</div>
+  <h2 tabindex="-1">One row, three ways it goes wrong</h2>
+  <p>A coordinator copies last term's rows to save time. Three sections changed since then, and the template does not catch it. Here is what happens after the schedule is built:</p>
+  <div class="cards">
+    <div><h3>Online section left on main campus</h3><p>Students can be billed incorrectly, and the section may not appear when students search for online classes.</p></div>
+    <div><h3>Hybrid section coded as online</h3><p>Students who must come to campus may be charged distance education fees.</p></div>
+    <div><h3>Cross-listed partner left out</h3><p>Students in the missing course are not counted against the shared room, so the room can overfill.</p></div>
+  </div>
+  <div class="request"><b>The one rule to remember</b>Campus, instructional method, and distance education attribute must all describe the same delivery type.</div>`},
+
+/* 3 Delivery types */
+{render:()=>`
+  <div class="eyebrow">Delivery coding &middot; 1 of 4</div>
+  <h2 tabindex="-1">Three delivery types</h2>
+  <p>Start with one question about the section: does it have any required on-campus class meetings? Open each type to see its three field values.</p>
+  <details><summary>Fully online: no required on-campus meetings</summary><div class="in">
+    <ul><li>Campus: ${CAMPUS[2]}</li><li>Instructional method: Online</li><li>DE attribute: Distance education attribute</li></ul></div></details>
+  <details><summary>Hybrid: some meetings online, some required on campus</summary><div class="in">
+    <ul><li>Campus: Main campus (keep it)</li><li>Instructional method: Hybrid</li><li>DE attribute: Hybrid attribute</li></ul></div></details>
+  <details><summary>Face-to-face: all meetings on campus</summary><div class="in">
+    <ul><li>Campus: Main campus</li><li>Instructional method: Face-to-face</li><li>DE attribute: None</li></ul></div></details>
+  <p>Always decide from this term's request, not from last term's row.</p>`},
+
+/* 4 Worked example */
+{render:()=>`
+  <div class="eyebrow">Delivery coding &middot; 2 of 4 &middot; Worked example</div>
+  <h2 tabindex="-1">A fully online section</h2>
+  <div class="request"><b>Department request</b>HIST 2160-080: taught fully online. No on-campus meetings.</div>
+  <div class="sheet"><table><caption>Completed row. The three fields that must agree are highlighted.</caption>${head(DCOLS)}${row([g("HIST"),g("2160"),g("080"),k(CAMPUS[2]),k("Online"),k("Distance education attribute")])}</table></div>
+  <div class="why"><strong>How the coordinator decided</strong><ol>
+    <li>The request says no on-campus meetings, so the delivery type is fully online.</li>
+    <li>Fully online means the online campus, not main campus.</li>
+    <li>The instructional method matches: Online.</li>
+    <li>Online sections carry the distance education attribute.</li>
+    <li>Check: all three highlighted fields say online. The row is consistent.</li></ol></div>`},
+
+/* 5 Practice hybrid (partly completed) */
+{id:"p1",render:()=>`
+  <div class="eyebrow">Delivery coding &middot; 3 of 4 &middot; Your turn, partly done</div>
+  <h2 tabindex="-1">A hybrid section</h2>
+  <div class="request"><b>Department request</b>PSYC 1101-H01: meets on campus every Tuesday; Thursday sessions are online.</div>
+  <p>Campus is already filled in. Choose the instructional method and DE attribute.</p>
+  ${drow({subj:"PSYC",crs:"1101",sect:"H01"},{campus:"Main campus",lockCampus:true})}
+  <div id="fb" aria-live="polite"></div>`,
+ check:()=>gradeD(readD(),"hybrid")},
+
+/* 6 Practice copied row (independent) */
+{id:"p2",render:()=>`
+  <div class="eyebrow">Delivery coding &middot; 4 of 4 &middot; Your turn, on your own</div>
+  <h2 tabindex="-1">Last term's row, this term's request</h2>
+  <div class="request"><b>Department request</b>MATH 1100-001 is moving fully online this term. Last term it met on campus.</div>
+  <p>The row was copied from last term. Fix whatever needs fixing.</p>
+  ${drow({subj:"MATH",crs:"1100",sect:"001"},{campus:"Main campus",method:"Face-to-face",attr:"None"})}
+  <div id="fb" aria-live="polite"></div>`,
+ check:()=>{const r=gradeD(readD(),"online");if(r[0])r[2]+=" Copying last term's row is the most common source of this error.";return r}},
+
+/* 7 Cross-list basics */
+{render:()=>`
+  <div class="eyebrow">Cross-listing &middot; 1 of 3</div>
+  <h2 tabindex="-1">What a cross-listed group needs</h2>
+  <p>A cross-listed group is two or more sections, usually under different subjects, that meet together in the same room with the same instructor. Every partner section gets its own row. Open each field to see its job.</p>
+  <details><summary>Cross-list group identifier</summary><div class="in"><p>One identifier shared by every row in the group. It is what links the partners together. A blank or different identifier leaves a section out of the group.</p></div></details>
+  <details><summary>Group maximum</summary><div class="in"><p>The total seats for the combined class: the room cap, or the cap the department requested. It is entered once for the group.</p></div></details>
+  <details><summary>Section maximums</summary><div class="in"><p>Seats for each individual section. No section maximum can be larger than the group maximum, and together they should not promise more seats than the group maximum.</p></div></details>
+  <p>Sections in a group meet together, so they also share one delivery type. Code campus, method, and attribute the same way on every row.</p>`},
+
+/* 8 Worked example cross-list */
+{render:()=>`
+  <div class="eyebrow">Cross-listing &middot; 2 of 3 &middot; Worked example</div>
+  <h2 tabindex="-1">A two-section group</h2>
+  <div class="request"><b>Department request</b>HIST 3000-001 and AMST 3000-001 meet together, face-to-face, in a room that seats 30. The history department expects more students.</div>
+  <div class="sheet"><table><caption>Completed group. The fields that tie the rows together are highlighted.</caption>${head(XCOLS)}
+   ${row([g("HIST"),g("3000"),g("001"),g("Face-to-face"),k("HA"),k("20"),k("30")])}
+   ${row([g("AMST"),g("3000"),g("001"),g("Face-to-face"),k("HA"),k("10"),g("(same group)")])}</table></div>
+  <div class="why"><strong>How the coordinator decided</strong><ol>
+    <li>Both rows use the same identifier, HA, so they are linked.</li>
+    <li>The group maximum is 30, the room cap.</li>
+    <li>Seats are split 20 and 10 to match expected demand. Together they equal 30, so the room cannot overfill.</li>
+    <li>Both rows share the same face-to-face delivery coding.</li></ol></div>`},
+
+/* 9 Practice cross-list */
+{id:"p3",render:()=>`
+  <div class="eyebrow">Cross-listing &middot; 3 of 3 &middot; Your turn</div>
+  <h2 tabindex="-1">Two courses, one room</h2>
+  <div class="request"><b>Department request</b>ENGL 3155-001 and WGST 3155-001 meet together, face-to-face, in a room that seats 35.</div>
+  <p>Give both rows the same group identifier, set the group maximum, and split the seats between the two sections.</p>
+  ${xrows({rows:[{subj:"ENGL",crs:"3155",sect:"001"},{subj:"WGST",crs:"3155",sect:"001"}],delivery:"Face-to-face",pre:{g1:"EW"}})}
+  <div id="fb" aria-live="polite"></div>`,
+ check:()=>gradeX(readX(),35)},
+
+/* 10 Scored check */
+{quiz:true,render:()=>{
+  if(!quiz)quiz={attempt:1,q:0,res:[]};
+  const it=BANKS[quiz.attempt-1][quiz.q];
+  return `<div class="eyebrow">Scored check &middot; ${quiz.attempt===1?"First attempt":"Retry with new sections"}</div>
+  <h2 tabindex="-1">Section ${quiz.q+1} of 5</h2>
+  <p>Code this section the way you would on the template. You will see your score and feedback after all five. You pass with 4 of 5 correct.</p>
+  <div class="request"><b>Department request</b>${it.kind==="d"?`${it.sec.subj} ${it.sec.crs}-${it.sec.sect}: `:""}${esc(it.req)}</div>
+  ${it.kind==="d"?drow(it.sec,it.pre):xrows(it)}
+  <p id="warn" role="alert" class="count"></p>`}},
+
+/* 11 Results */
+{render:()=>{
+  if(!quiz||quiz.res.length<5)return `<div class="eyebrow">Results</div><h2 tabindex="-1">No score yet</h2><p>Complete the scored check to see your results.</p><div><button class="primary" type="button" data-go="9">Go to the scored check</button></div>`;
+  const n=quiz.res.filter(r=>r.ok).length, pass=n>=4, bank=BANKS[quiz.attempt-1];
+  return `<div class="eyebrow">Results &middot; ${quiz.attempt===1?"First attempt":"Retry"}</div>
+  <h2 tabindex="-1">${pass?"You passed":"Not yet"}</h2>
+  <div class="score">${n} of 5</div>
+  <p>${pass?"You met the goal of 4 of 5 correct. Keep the quick reference handy for your next schedule build.":quiz.attempt===1?"Review the sections you missed below, then try five new sections.":"Review the sections you missed below. The quick reference on the next screen covers each of these rules, and the Registrar's scheduling team can help with any section you are unsure about."}</p>
+  <h3>Review</h3>
+  <div class="review">${quiz.res.map((r,k)=>{const it=bank[k];const name=it.kind==="d"?`${it.sec.subj} ${it.sec.crs}-${it.sec.sect}`:it.rows.map(x=>`${x.subj} ${x.crs}`).join(" / ");
+    const right=it.kind==="d"?`Correct coding: ${ansText(it.type)}.`:`Correct coding: one shared identifier, group maximum ${it.cap}, section maximums that add up to ${it.cap} or less.`;
+    return `<div class="${r.ok?'ok':'bad'}"><span class="tag">${r.ok?"Correct":"Missed"}</span><strong>${k+1}. ${name}</strong>${r.ok?"":`<p>${r.msg}</p><p>${right}</p>`}</div>`}).join('')}</div>
+  ${!pass&&quiz.attempt===1?`<div><button class="primary" type="button" id="retry">Try five new sections</button></div>`:""}`}},
+
+/* 12 Resources and survey */
+{render:()=>`
+  <div class="eyebrow">Resources</div>
+  <h2 tabindex="-1">Keep this with you</h2>
+  <div class="cards">
+    <div><h3>Quick reference (PDF)</h3><p>Two pages: the delivery field table, cross-list steps, common errors, and a checklist to run before you submit. Keep it open next to the template.</p><p><a class="btn primary" href="${JOBAID}" target="_blank" rel="noopener">Download the quick reference<span class="sr"> (PDF, opens in a new tab)</span></a></p></div>
+    <div><h3>Questions</h3><p>Contact the Office of the Registrar scheduling team before the submission deadline if a section does not fit these rules.</p></div>
+    <div><h3>Come back before each build</h3><p>Rules are easy to forget between terms. Use the Menu to jump to any part of this tutorial.</p></div>
+  </div>
+  <form id="survey" class="why" aria-labelledby="sv">
+    <strong id="sv">Three quick questions</strong>
+    ${[["rel","How relevant was this to your schedule build work?",["Very relevant","Somewhat relevant","Not relevant"]],["clr","How clear were the examples and feedback?",["Very clear","Mostly clear","Confusing"]],["len","How was the length?",["Too short","About right","Too long"]],["aid","Will you use the quick reference during your next build?",["Yes","Maybe","No"]]].map(([nm,q,o])=>`<fieldset><legend>${q}</legend>${o.map((x,j)=>`<label><input type="radio" name="${nm}" value="${x}"> ${x}</label>`).join('')}</fieldset>`).join('')}
+    <div><button class="primary" type="submit">Submit</button></div>
+    <p id="thanks" role="status">${survey?"Thank you. Your answers help improve this tutorial.":""}</p>
+  </form>`}
+];
+
+function bind(){
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(+b.dataset.go));
+}
+function go(n){if(n===9&&quiz&&quiz.res.length===5)quiz=null;i=n;draw()}
+function draw(){
+  const s=slides[i], el=document.getElementById("slide");
+  let nextLabel=i===slides.length-1?"Back to start":"Next", showNext=true, checkBtn="";
+  if(s.id){checkBtn=`<button class="primary" type="button" id="chk">Check my answer</button>`;showNext=s.id in practice}
+  if(s.quiz){checkBtn="";nextLabel=quiz&&quiz.q===4?"Submit and see results":"Submit answer"}
+  el.innerHTML=s.render()+`<div class="actions">
+    <button class="ghost" type="button" id="back" ${i===0?'disabled':''}>Back</button>
+    <div class="r">${checkBtn}<button class="primary" type="button" id="next" ${showNext?'':'hidden'}>${nextLabel}</button></div></div>`;
+  document.getElementById("count").textContent=`Screen ${i+1} of ${slides.length}`;
+  document.getElementById("progress").innerHTML=slides.map((_,j)=>`<span class="${j<i?'done':j===i?'now':''}"></span>`).join('');
+  document.getElementById("back").onclick=()=>{if(s.quiz&&quiz&&quiz.q>0){quiz.q--;quiz.res.pop();draw()}else go(i-1)};
+  document.getElementById("next").onclick=()=>{
+    if(s.quiz){
+      const it=BANKS[quiz.attempt-1][quiz.q];let r;
+      if(it.kind==="d"){const d=readD();if(!d.campus||!d.method||!d.attr){document.getElementById("warn").textContent="Choose a value for all three fields before submitting.";return}r=gradeD(d,it.type)}
+      else{const x=readX();if(!x.raw.g1||!x.raw.g2||!x.raw.gm||!x.raw.m1||!x.raw.m2){document.getElementById("warn").textContent="Fill in every field before submitting.";return}r=gradeX(x,it.cap)}
+      quiz.res[quiz.q]={ok:!!r[0],msg:r[2]};
+      if(quiz.q<4){quiz.q++;draw()}else go(10);
+      return;
+    }
+    if(i===slides.length-1)go(0);else go(i+1);
+  };
+  if(s.id)document.getElementById("chk").onclick=()=>{
+    const [ok,t,msg]=s.check();
+    practice[s.id]=practice[s.id]||!!ok;
+    document.getElementById("fb").innerHTML=`<div class="fb ${ok?'ok':'bad'}"><strong>${ok?"✓ ":"✗ "}${t}</strong><p>${msg}</p></div>`;
+    document.getElementById("next").hidden=false;
+  };
+  const rt=document.getElementById("retry");if(rt)rt.onclick=()=>{quiz={attempt:2,q:0,res:[]};go(9)};
+  const sv=document.getElementById("survey");if(sv)sv.onsubmit=e=>{e.preventDefault();survey=true;document.getElementById("thanks").textContent="Thank you. Your answers help improve this tutorial."};
+  bind();
+  const hd=el.querySelector("h1,h2");if(hd&&draw.started)hd.focus();draw.started=true;
+  window.scrollTo(0,0);
+}
+document.getElementById("menuBtn").onclick=()=>go(0);
+draw();
+</script>
+</body>
+</html>
